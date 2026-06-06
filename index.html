@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Curso de Electrocardiografía Clínica</title>
+<style>
+@import url('https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.0/index.css');
+
+:root {
+--primary: #1a56db;
+--primary-dark: #1e3a8a;
+--primary-light: #dbeafe;
+--accent: #0ea5e9;
+--success: #059669;
+--danger: #dc2626;
+--warning: #d97706;
+--bg: #f8fafc;
+--bg-card: #ffffff;
+--text: #1e293b;
+--text-secondary: #475569;
+--border: #e2e8f0;
+--sidebar-width: 300px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+font-family: 'Inter', system-ui, sans-serif;
+background: var(--bg);
+color: var(--text);
+line-height: 1.7;
+font-weight: 600;
+}
+
+#progress-container {
+position: fixed; top: 0; left: 0; width: 100%; height: 6px;
+background: var(--border); z-index: 1001;
+}
+#progress-bar {
+height: 100%; width: 0%;
+background: linear-gradient(90deg, var(--primary), var(--accent));
+transition: width 0.4s ease;
+}
+
+#main-header {
+position: fixed; top: 6px; left: 0; right: 0; height: 60px;
+background: var(--bg-card); border-bottom: 1px solid var(--border);
+display: flex; align-items: center; padding: 0 20px;
+z-index: 1000; box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+#menu-toggle {
+background: var(--primary); color: white; border: none;
+width: 40px; height: 40px; border-radius: 8px; cursor: pointer;
+font-size: 20px; display: flex; align-items: center; justify-content: center;
+margin-right: 15px; transition: all 0.3s; flex-shrink: 0;
+}
+#menu-toggle:hover { background: var(--primary-dark); }
+
+#header-title { font-size: 1.2rem; font-weight: 800; color: var(--primary-dark); }
+#header-subtitle { font-size: 0.75rem; color: var(--text-secondary); margin-left: 10px; font-weight: 600; }
+
+#sidebar {
+position: fixed; top: 66px; left: 0;
+width: var(--sidebar-width); height: calc(100vh - 66px);
+background: var(--bg-card); border-right: 1px solid var(--border);
+overflow-y: auto; z-index: 999;
+transition: transform 0.3s ease;
+box-shadow: 2px 0 8px rgba(0,0,0,0.05);
+}
+#sidebar.collapsed { transform: translateX(-100%); }
+.sidebar-content { padding: 10px; }
+
+.sidebar-section-title {
+font-size: 0.65rem; text-transform: uppercase; letter-spacing: 1.5px;
+color: var(--text-secondary); padding: 12px 8px 4px; font-weight: 700;
+}
+
+.nav-item {
+display: flex; align-items: center; padding: 10px 12px;
+border-radius: 8px; cursor: pointer; transition: all 0.2s;
+margin-bottom: 2px; font-weight: 600; color: var(--text);
+text-decoration: none; font-size: 0.88rem;
+}
+.nav-item:hover { background: var(--primary-light); color: var(--primary); }
+.nav-item.active { background: var(--primary); color: white; }
+.nav-item .nav-icon { margin-right: 10px; font-size: 1rem; width: 24px; text-align: center; }
+.nav-item .nav-badge {
+margin-left: auto; background: var(--primary-light); color: var(--primary);
+font-size: 0.65rem; padding: 2px 8px; border-radius: 10px; font-weight: 700;
+}
+.nav-item.active .nav-badge { background: rgba(255,255,255,0.3); color: white; }
+
+#main-content {
+margin-left: var(--sidebar-width); margin-top: 66px;
+padding: 25px 30px 60px; transition: margin-left 0.3s ease;
+min-height: calc(100vh - 66px);
+}
+#main-content.expanded { margin-left: 0; }
+
+.module-section { display: none; animation: fadeIn 0.3s ease; }
+.module-section.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+.module-header {
+background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+color: white; padding: 25px 30px; border-radius: 14px;
+margin-bottom: 25px; box-shadow: 0 4px 15px rgba(26,86,219,0.2);
+}
+.module-header h1 { font-size: 1.6rem; font-weight: 800; margin-bottom: 6px; }
+.module-header p { font-size: 0.95rem; opacity: 0.9; font-weight: 600; }
+
+.content-card {
+background: var(--bg-card); border-radius: 12px; padding: 22px 26px;
+margin-bottom: 22px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+border: 1px solid var(--border);
+}
+.content-card h2 {
+color: var(--primary-dark); font-size: 1.3rem; font-weight: 800;
+margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid var(--primary-light);
+}
+.content-card h3 {
+color: var(--primary); font-size: 1.1rem; font-weight: 800; margin: 18px 0 8px;
+}
+.content-card p, .content-card li { font-weight: 600; color: var(--text); margin-bottom: 8px; }
+.content-card ul, .content-card ol { padding-left: 22px; margin-bottom: 12px; }
+.content-card li { margin-bottom: 6px; }
+
+.styled-table {
+width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.85rem;
+border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+.styled-table thead { background: var(--primary); color: white; }
+.styled-table th { padding: 10px 12px; text-align: left; font-weight: 700; }
+.styled-table td { padding: 8px 12px; border-bottom: 1px solid var(--border); font-weight: 600; }
+.styled-table tbody tr:nth-child(even) { background: var(--primary-light); }
+.styled-table tbody tr:hover { background: #bfdbfe; }
+
+.glossary-card {
+background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+border-radius: 12px; padding: 18px 22px; margin-bottom: 22px;
+border-left: 4px solid var(--warning);
+}
+.glossary-card h3 {
+color: var(--warning); font-size: 1.1rem; font-weight: 800;
+margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+}
+.glossary-item {
+background: rgba(255,255,255,0.7); border-radius: 8px;
+padding: 10px 14px; margin-bottom: 8px;
+}
+.glossary-term { font-weight: 800; color: var(--primary-dark); display: block; margin-bottom: 3px; }
+.glossary-def { font-weight: 600; color: var(--text-secondary); font-size: 0.85rem; }
+
+.illustration-container {
+background: var(--bg-card); border-radius: 12px; padding: 18px;
+margin: 18px 0; border: 1px solid var(--border); text-align: center;
+}
+.illustration-container h4 { color: var(--primary-dark); margin-bottom: 12px; font-weight: 800; }
+.illustration-container svg { max-width: 100%; height: auto; }
+.illustration-container img { max-width: 100%; height: auto; border-radius: 8px; }
+.illustration-caption { font-size: 0.8rem; color: var(--text-secondary); margin-top: 8px; font-weight: 600; font-style: italic; }
+
+.info-box { padding: 12px 16px; border-radius: 8px; margin: 12px 0; font-weight: 600; }
+.info-box.clinical { background: #fce7f3; border-left: 4px solid #db2777; color: #831843; }
+.info-box.tip { background: #d1fae5; border-left: 4px solid var(--success); color: #064e3b; }
+.info-box.warning { background: #fef3c7; border-left: 4px solid var(--warning); color: #78350f; }
+.info-box.danger { background: #fee2e2; border-left: 4px solid var(--danger); color: #7f1d1d; }
+
+.highlight { background: linear-gradient(135deg, #fef3c7, #fde68a); padding: 2px 6px; border-radius: 4px; font-weight: 800; }
+
+#quiz-container { max-width: 800px; margin: 0 auto; }
+.quiz-header { text-align: center; margin-bottom: 25px; }
+.quiz-question {
+background: var(--bg-card); border-radius: 12px; padding: 22px;
+margin-bottom: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+border: 1px solid var(--border);
+}
+.quiz-question h4 { color: var(--primary-dark); font-size: 1rem; margin-bottom: 12px; }
+.quiz-options { display: flex; flex-direction: column; gap: 8px; }
+.quiz-option {
+padding: 11px 16px; border: 2px solid var(--border); border-radius: 8px;
+cursor: pointer; transition: all 0.2s; font-weight: 600;
+display: flex; align-items: center;
+}
+.quiz-option:hover:not(.disabled) { border-color: var(--primary); background: var(--primary-light); }
+.quiz-option.correct { border-color: var(--success); background: #d1fae5; }
+.quiz-option.incorrect { border-color: var(--danger); background: #fee2e2; }
+.quiz-option.disabled { cursor: default; opacity: 0.7; }
+.quiz-option .option-letter {
+background: var(--primary); color: white; width: 28px; height: 28px;
+border-radius: 50%; display: flex; align-items: center; justify-content: center;
+margin-right: 12px; font-size: 0.8rem; font-weight: 700; flex-shrink: 0;
+}
+.quiz-option.correct .option-letter { background: var(--success); }
+.quiz-option.incorrect .option-letter { background: var(--danger); }
+.quiz-feedback { margin-top: 10px; padding: 8px 12px; border-radius: 8px; font-weight: 600; display: none; }
+.quiz-feedback.show { display: block; }
+.quiz-feedback.correct { background: #d1fae5; color: #064e3b; }
+.quiz-feedback.incorrect { background: #fee2e2; color: #7f1d1d; }
+
+#quiz-start-btn, #quiz-restart-btn {
+background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+color: white; border: none; padding: 14px 36px; border-radius: 10px;
+font-size: 1.05rem; font-weight: 700; cursor: pointer; transition: all 0.3s;
+display: block; margin: 18px auto;
+}
+#quiz-start-btn:hover, #quiz-restart-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(26,86,219,0.3); }
+
+#quiz-score { text-align: center; padding: 25px; background: var(--bg-card); border-radius: 12px; margin-top: 18px; display: none; }
+#quiz-score h3 { color: var(--primary-dark); font-size: 1.4rem; margin-bottom: 8px; }
+.score-circle {
+width: 110px; height: 110px; border-radius: 50%; background: var(--primary);
+color: white; display: flex; align-items: center; justify-content: center;
+font-size: 1.8rem; font-weight: 800; margin: 12px auto;
+}
+.quiz-progress { display: flex; justify-content: center; gap: 5px; margin: 12px 0; }
+.quiz-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--border); transition: all 0.3s; }
+.quiz-dot.answered { background: var(--primary); }
+.quiz-dot.correct-dot { background: var(--success); }
+.quiz-dot.incorrect-dot { background: var(--danger); }
+
+::-webkit-scrollbar { width: 7px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+@media (max-width: 768px) {
+:root { --sidebar-width: 260px; }
+#main-content { padding: 15px; }
+.module-header h1 { font-size: 1.2rem; }
+.module-header { padding: 18px 20px; }
+.content-card { padding: 16px 18px; }
+.styled-table { font-size: 0.75rem; }
+.styled-table th, .styled-table td { padding: 6px 8px; }
+}
+</style>
+</head>
+<body>
+
+<div id="progress-container"><div id="progress-bar"></div></div>
+
+<header id="main-header">
+<button id="menu-toggle" type="button" onclick="toggleSidebar()">&#9776;</button>
+<span id="header-title">Electrocardiografía Clínica</span>
+<span id="header-subtitle">Curso Universitario Interactivo</span>
+</header>
+
+<nav id="sidebar">
+<div class="sidebar-content">
+<div class="sidebar-section-title">Contenido del Curso</div>
+
+<div class="nav-item active" data-module="mod1" onclick="showModule('mod1')">
+<span class="nav-icon">&#128220;</span>
+<span>Módulo 1: Historia del ECG</span>
+<span class="nav-badge">Teoría</span>
+</div>
+<div class="nav-item" data-module="mod2" onclick="showModule('mod2')">
+<span class="nav-icon">&#9889;</span>
+<span>Módulo 2: Potencial de Acción</span>
+<span class="nav-badge">Teoría</span>
+</div>
+<div class="nav-item" data-module="mod3" onclick="showModule('mod3')">
+<span class="nav-icon">&#128279;</span>
+<span>Módulo 3: Sistema de Conducción</span>
+<span class="nav-badge">Teoría</span>
+</div>
+<div class="nav-item" data-module="mod4" onclick="showModule('mod4')">
+<span class="nav-icon">&#128203;</span>
+<span>Módulo 4: Adquisición del ECG</span>
+<span class="nav-badge">Teoría</span>
+</div>
+<div class="nav-item" data-module="mod5" onclick="showModule('mod5')">
+<span class="nav-icon">&#128202;</span>
+<span>Módulo 5: Análisis del Trazado</span>
+<span class="nav-badge">Teoría</span>
+</div>
+<div class="nav-item" data-module="mod6" onclick="showModule('mod6')">
+<span class="nav-icon">&#128147;</span>
+<span>Módulo 6: Arritmias Supraventriculares</span>
+<span class="nav-badge">Teoría</span>
+</div>
+<div class="nav-item" data-module="mod7" onclick="showModule('mod7')">
+<span class="nav-icon">&#128148;</span>
+<span>Módulo 7: Arritmias Ventriculares</span>
+<span class="nav-badge">Teoría</span>
+</div>
+<div class="nav-item" data-module="mod8" onclick="showModule('mod8')">
+<span class="nav-icon">&#128174;</span>
+<span>Módulo 8: Trastornos de Conducción</span>
+<span class="nav-badge">Teoría</span>
+</div>
+<div class="nav-item" data-module="mod9" onclick="showModule('mod9')">
+<span class="nav-icon">&#127973;</span>
+<span>Módulo 9: Correlación Clínica</span>
+<span class="nav-badge">Teoría</span>
+</div>
+<div class="nav-item" data-module="mod10" onclick="showModule('mod10')">
+<span class="nav-icon">&#9989;</span>
+<span>Test de Autoevaluación</span>
+<span class="nav-badge">Quiz</span>
+</div>
+</div>
+</nav>
+
+<main id="main-content">
+
+<!-- MODULE 1 -->
+<section id="mod1" class="module-section active">
+<div class="module-header">
+<h1>Módulo 1: Historia y Evolución del ECG</h1>
+<p>Desde los primeros electrómetros hasta la monitorización digital moderna</p>
+</div>
+
+<div class="content-card">
+<h2>1.1 Hitos Fundacionales</h2>
+<p>La electrocardiografía representa una de las herramientas diagnósticas más resilientes de la medicina moderna. Su evolución técnica y conceptual ha transformado profundamente la cardiología clínica.</p>
+
+<h3>Orígenes (1887)</h3>
+<p>El fisiólogo británico <strong>Augustus Waller</strong> realizó el primer registro de la actividad eléctrica del corazón humano utilizando un <strong>electrómetro capilar</strong> de Lippmann. En sus demostraciones, utilizaba a su perro «Jimmy» para mostrar cómo los campos eléctricos cardíacos se proyectaban a la superficie corporal.</p>
+
+<h3>Estandarización (1895-1903)</h3>
+<p><strong>Willem Einthoven</strong> perfeccionó el registro mediante el <strong>galvanómetro de cuerda</strong>, un dispositivo que pesaba más de <span class="highlight">600 libras</span> y requería cinco operadores. Einthoven:</p>
+<ul>
+<li>Acuñó el término <strong>«electrocardiograma»</strong></li>
+<li>Estableció la nomenclatura universal de las ondas <strong>P, Q, R, S y T</strong></li>
+<li>Recibió el <strong>Premio Nobel en 1924</strong> por sus aportes pioneros</li>
+</ul>
+
+<h3>Avances en Derivaciones (1942)</h3>
+<p><strong>Emanuel Goldberger</strong> incrementó el voltaje de los cables unipolares, creando las <strong>derivaciones aumentadas (aVR, aVL, aVF)</strong>, completando el estándar de 12 derivaciones utilizado actualmente.</p>
+
+<h3>Miniaturización y Era Digital</h3>
+<ul>
+<li>Los primeros modelos requerían cinco operadores; las unidades actuales son portátiles (aprox. <strong>8 libras</strong>)</li>
+<li>El monitoreo se realiza mediante <strong>relojes inteligentes</strong> y parches Holter</li>
+<li>Implementación de <strong>inteligencia artificial</strong> para la interpretación de diagnósticos</li>
+<li>Monitorización remota y telemetría en tiempo real</li>
+</ul>
+</div>
+
+<div class="illustration-container">
+<h4>Evolución Cronológica del Electrocardiograma</h4>
+<svg viewBox="0 0 800 180" width="100%" height="180">
+<line x1="50" y1="90" x2="750" y2="90" stroke="#1a56db" stroke-width="3"/>
+<circle cx="120" cy="90" r="18" fill="#1a56db"/>
+<text x="120" y="95" text-anchor="middle" fill="white" font-size="11" font-weight="bold">1887</text>
+<text x="120" y="128" text-anchor="middle" font-size="9" font-weight="bold" fill="#333">Electrómetro</text>
+<text x="120" y="142" text-anchor="middle" font-size="8" fill="#666" font-weight="bold">capilar - Waller</text>
+
+<circle cx="300" cy="90" r="18" fill="#1e3a8a"/>
+<text x="300" y="95" text-anchor="middle" fill="white" font-size="11" font-weight="bold">1903</text>
+<text x="300" y="128" text-anchor="middle" font-size="9" font-weight="bold" fill="#333">Galvanómetro</text>
+<text x="300" y="142" text-anchor="middle" font-size="8" fill="#666" font-weight="bold">de cuerda - Einthoven</text>
+
+<circle cx="450" cy="90" r="18" fill="#0ea5e9"/>
+<text x="450" y="95" text-anchor="middle" fill="white" font-size="11" font-weight="bold">1924</text>
+<text x="450" y="128" text-anchor="middle" font-size="9" font-weight="bold" fill="#333">Premio Nobel</text>
+<text x="450" y="142" text-anchor="middle" font-size="8" fill="#666" font-weight="bold">Einthoven</text>
+
+<circle cx="580" cy="90" r="18" fill="#059669"/>
+<text x="580" y="95" text-anchor="middle" fill="white" font-size="11" font-weight="bold">1942</text>
+<text x="580" y="128" text-anchor="middle" font-size="9" font-weight="bold" fill="#333">Derivaciones</text>
+<text x="580" y="142" text-anchor="middle" font-size="8" fill="#666" font-weight="bold">aVR, aVL, aVF - Goldberger</text>
+
+<circle cx="720" cy="90" r="18" fill="#d97706"/>
+<text x="720" y="95" text-anchor="middle" fill="white" font-size="11" font-weight="bold">Hoy</text>
+<text x="720" y="128" text-anchor="middle" font-size="9" font-weight="bold" fill="#333">Portátil + IA</text>
+<text x="720" y="142" text-anchor="middle" font-size="8" fill="#666" font-weight="bold">Digital / Telemetría</text>
+</svg>
+<p class="illustration-caption">Figura 1.1: Cronología de los hitos principales en la historia del ECG</p>
+</div>
+
+<div class="glossary-card">
+<h3>&#128214; Glosario del Módulo 1</h3>
+<div class="glossary-item">
+<span class="glossary-term">Electrómetro capilar</span>
+<span class="glossary-def">Instrumento utilizado por Waller en 1887 para registrar por primera vez la actividad eléctrica del corazón mediante la variación de la tensión superficial del mercurio en un tubo capilar.</span>
+</div>
+<div class="glossary-item">
+<span class="glossary-term">Galvanómetro de cuerda</span>
+<span class="glossary-def">Dispositivo inventado por Einthoven que utilizaba un hilo conductor muy fino suspendido en un campo magnético para registrar las corrientes eléctricas cardíacas. Pesaba más de 600 libras.</span>
+</div>
+<div class="glossary-item">
+<span class="glossary-term">Derivaciones aumentadas</span>
+<span class="glossary-def">Derivaciones unipolares (aVR, aVL, aVF) creadas por Goldberger en 1942 al incrementar el voltaje de las señales, completando el sistema de 12 derivaciones estándar.</span>
+</div>
+</div>
+</section>
+
+<!-- MODULE 2 -->
+<section id="mod2" class="module-section">
+<div class="module-header">
+<h1>Módulo 2: Fisiología y Potencial de Acción</h1>
+<p>La base bioquímica y electrofisiológica del ECG</p>
+</div>
+
+<div class="content-card">
+<h2>2.1 Dinámica Iónica</h2>
+<p>El electrocardiograma es el registro superficial de los cambios de voltaje (potenciales de acción) a través de las membranas de las células cardíacas. Estos cambios son impulsados por el movimiento de iones a través de canales específicos.</p>
+<p>Las concentraciones de iones determinan el <strong>potencial de membrana en reposo</strong>, que en los miocitos es de aproximadamente <span class="highlight">-90 mV</span>.</p>
+
+<table class="styled-table">
+<thead><tr><th>Elemento</th><th>Ion</th><th>Extracelular (mmol/L)</th><th>Intracelular (mmol/L)</th><th>Relación Ext:Int</th></tr></thead>
+<tbody>
+<tr><td><strong>Sodio</strong></td><td>Na&sup4;</td><td>135 – 145</td><td>10</td><td>14:1 (Mayor afuera)</td></tr>
+<tr><td><strong>Potasio</strong></td><td>K&sup4;</td><td>3,5 – 5,0</td><td>155</td><td>1:30 (Mayor adentro)</td></tr>
+<tr><td><strong>Cloruro</strong></td><td>Cl&sup1;</td><td>95 – 110</td><td>10 – 20</td><td>4:1 (Mayor afuera)</td></tr>
+<tr><td><strong>Calcio</strong></td><td>Ca&sup2;</td><td>2</td><td>10&sup1;</td><td>20.000:1 (Extremad. afuera)</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="illustration-container">
+<h4>Fases del Potencial de Acción del Miocito Ventricular</h4>
+<img src="fases-potencial-accion-ventricular-ecg.webp" alt="Fases del potencial de acción ventricular y su correlación con las ondas del ECG">
+<p class="illustration-caption">Figura 2.1: Fases del potencial de acción ventricular y su correlación con las ondas del ECG</p>
+</div>
+
+<div class="content-card">
+<h2>2.2 Descripción de las Fases</h2>
+
+<h3>Fase 4 (Diástole / Reposo)</h3>
+<ul>
+<li><strong>Potencial de membrana constante</strong> (~ -90 mV) en miocitos ventriculares</li>
+<li>Las bombas <strong>Na&sup4;/K&sup4; ATPasa</strong> mantienen el equilibrio iónico</li>
+<li>En células marcapasos, hay una <strong>despolarización lenta</strong> mediada por la «corriente funny» (I<sub>f</sub>) a través de canales HCN</li>
+<li>Existe además la hipótesis del «Reloj de Calcio»: liberación espontánea de Ca&sup2; desde el retículo sarcoplásmico que activa el intercambiador Na&sup4;/Ca&sup2;</li>
+<li><strong>Correlación ECG:</strong> Segmento T-P (diástole eléctrica)</li>
+</ul>
+
+<h3>Fase 0 (Despolarización Rápida)</h3>
+<ul>
+<li>Apertura masiva de <strong>canales rápidos de Na&sup4;</strong> activados por voltaje</li>
+<li>El potencial umbral se sitúa entre <strong>-70 y -65 mV</strong>; se rige la «ley del todo o nada»</li>
+<li>El voltaje se eleva rápidamente hacia <strong>+50 mV</strong></li>
+<li><strong>Correlación ECG:</strong> Inscripción del <strong>Complejo QRS</strong></li>
+</ul>
+
+<h3>Fase 1 (Repolarización Temprana)</h3>
+<ul>
+<li>Cierre de canales de Na&sup4; y breve <strong>salida de K&sup4;</strong></li>
+<li>Crea una «muesca» en el trazado</li>
+<li><strong>Correlación ECG:</strong> Corresponde al <strong>Punto J</strong></li>
+</ul>
+
+<h3>Fase 2 (Meseta / Plateau)</h3>
+<ul>
+<li><strong>Equilibrio</strong> entre la entrada de Ca&sup2; por canales tipo L y la salida de K&sup4;</li>
+<li>Responsable del <strong>acoplamiento excitación-contracción</strong></li>
+<li><strong>Correlación ECG:</strong> <strong>Segmento ST</strong></li>
+</ul>
+
+<div class="info-box clinical">
+<strong>&#128161; Tip clínico:</strong> Los bloqueadores de canales de calcio se dividen según su afinidad: las <strong>fenilalquilaminas</strong> (Verapamilo, Diltiazem) actúan sobre el miocardio como antiarrítmicos, mientras que las <strong>dihidropiridinas</strong> (Amlodipino, Nifedipino) actúan sobre el músculo liso vascular como antihipertensivos.
+</div>
+
+<h3>Fase 3 (Repolarización Rápida)</h3>
+<ul>
+<li>Cierre de canales de Ca&sup2; y <strong>salida neta de K&sup4;</strong> a través de canales rectificadores retardados (I<sub>Kr</sub>, I<sub>Ks</sub>)</li>
+<li>Devuelve la célula a su estado de electronegatividad interna de reposo</li>
+<li><strong>Correlación ECG:</strong> Representada por la <strong>Onda T</strong></li>
+</ul>
+</div>
+
+<div class="content-card">
+<h2>2.3 Periodos Refractarios</h2>
+<p>Durante las fases del potencial de acción, las células miocárdicas experimentan periodos de refractariedad eléctrica que protegen al corazón de estímulos competitivos:</p>
+<ul>
+<li><strong>Periodo Refractario Absoluto (PRA):</strong> Abarca desde la Fase 0 hasta la mitad de la Fase 3. Coincide clínicamente desde el inicio del complejo QRS hasta la primera mitad ascendente de la onda T. Los canales de Na&sup4; permanecen inactivos, impidiendo cualquier nueva despolarización.</li>
+<li><strong>Periodo Refractario Relativo (PRR):</strong> Coincide con la última porción ascendente y primera descendente de la onda T. Un estímulo de gran intensidad puede desencadenar una despolarización anómala y arritmias ventriculares por fenómeno de reentrada.</li>
+</ul>
+<div class="info-box danger">
+<strong>&#9888; Fenómeno R-on-T:</strong> Si un estímulo ectópico cae durante el periodo refractario relativo (sobre la onda T), puede desencadenar fibrilación ventricular.
+</div>
+</div>
+
+<div class="glossary-card">
+<h3>&#128214; Glosario del Módulo 2</h3>
+<div class="glossary-item">
+<span class="glossary-term">Potencial de acción</span>
+<span class="glossary-def">Cambio de voltaje a través de la membrana celular causado por el movimiento de iones a través de canales específicos. Es el precursor indispensable de la actividad mecánica cardíaca.</span>
+</div>
+<div class="glossary-item">
+<span class="glossary-term">Corriente funny (I<sub>f</sub>)</span>
+<span class="glossary-def">Corriente iónica mediada por canales HCN responsable de la despolarización diastólica espontánea en las células marcapasos del nodo sinusal.</span>
+</div>
+<div class="glossary-item">
+<span class="glossary-term">Punto J</span>
+<span class="glossary-def">Punto de unión entre el complejo QRS y el segmento ST. Corresponde electrofisiológicamente al final de la fase 1 del potencial de acción.</span>
+</div>
+<div class="glossary-item">
+<span class="glossary-term">Acoplamiento excitación-contracción</span>
+<span class="glossary-def">Proceso por el cual la despolarización eléctrica se traduce en la contracción mecánica del miocito, mediado por la entrada de Ca&sup2; durante la fase 2 (meseta).</span>
+</div>
+</div>
+</section>
+
+<!-- MODULE 3 -->
+<section id="mod3" class="module-section">
+<div class="module-header">
+<h1>Módulo 3: El Sistema de Conducción Cardíaco</h1>
+<p>Anatomía eléctrica, automaticidad y propagación del impulso</p>
+</div>
+
+<div class="content-card">
+<h2>3.1 Jerarquía Eléctrica del Corazón</h2>
+<p>El corazón posee una jerarquía eléctrica diseñada para asegurar una contracción coordinada. El impulso se genera en el <strong>nodo sinoauricular (SA)</strong>, viaja por los haces auriculares e internodales, sufre un retraso fisiológico en el <strong>nodo auriculoventricular (AV)</strong> para permitir el correcto llenado ventricular, y finalmente se distribuye a través del <strong>Haz de His</strong> y la <strong>red de fibras de Purkinje</strong>.</p>
+
+<table class="styled-table">
+<thead><tr><th>Estructura</th><th>Localización</th><th>Velocidad</th><th>Irrigación</th></tr></thead>
+<tbody>
+<tr><td><strong>Nodo SA</strong></td><td>Pared posterosuperior de AD</td><td>Conducción auricular: ~1 m/s</td><td>Arteria del nodo sinusal (90% CD)</td></tr>
+<tr><td><strong>Vías Internodales</strong></td><td>Bachmann, Wenckebach, Thorel</td><td>~1 m/s</td><td>Ramas de CD e CI</td></tr>
+<tr><td><strong>Nodo AV</strong></td><td>Triángulo de Koch</td><td>Retraso: 0,10 s</td><td>Arteria del nodo AV</td></tr>
+<tr><td><strong>Haz de His</strong></td><td>Esqueleto fibroso cardíaco</td><td>1-2 m/s</td><td>DA y DP (dual, resistente a isquemia)</td></tr>
+<tr><td><strong>Fibras de Purkinje</strong></td><td>Bases de músculos papilares</td><td>4 m/s (más rápido)</td><td>Perforantes septales</td></tr>
+</tbody>
+</table>
+
+<div class="info-box tip">
+<strong>&#9989; Supresión por sobremarcha:</strong> El nodo SA domina a otros marcapasos potenciales (Nodo AV: 40-60 lpm; Fibras de Purkinje: 20-40 lpm) porque su frecuencia de descarga intrínseca es más rápida (60-100 lpm).
+</div>
+</div>
+
+<div class="illustration-container">
+<h4>Sistema de Conducción Cardíaco y su Correlación con el ECG</h4>
+<img src="sistema-conduccion-cardiaco.webp" alt="Sistema de conducción cardíaco con su correlación electrocardiográfica">
+<p class="illustration-caption">Figura 3.1: Sistema de conducción cardíaco con su correlación electrocardiográfica</p>
+</div>
+
+<div class="content-card">
+<h2>3.2 Acoplamiento Eléctrico</h2>
+<p>Las células están conectadas por <strong>uniones en hendidura (gap junctions)</strong>, compuestas por proteínas <strong>conexinas</strong> que permiten el paso de iones y la propagación rápida del impulso. La reducción de conexinas está asociada a insuficiencia cardíaca y arritmias.</p>
+<h3>Regulación Autonómica</h3>
+<ul>
+<li><strong>Sistema Simpático:</strong> Aumenta la frecuencia cardíaca mediante <strong>noradrenalina</strong> y receptores β&sup1;, acelerando la corriente I<sub>f</sub>.</li>
+<li><strong>Sistema Parasimpático:</strong> Disminuye la frecuencia vía el <strong>nervio vago</strong> y acetilcolina sobre receptores M&sup2;, aumentando la salida de potasio.</li>
+</ul>
+</div>
+
+<div class="glossary-card">
+<h3>&#128214; Glosario del Módulo 3</h3>
+<div class="glossary-item">
+<span class="glossary-term">Automaticidad</span>
+<span class="glossary-def">Propiedad de ciertas células cardíacas (marcapasos) de generar impulsos eléctricos de forma espontánea y rítmica.</span>
+</div>
+<div class="glossary-item">
+<span class="glossary-term">Conexinas</span>
+<span class="glossary-def">Proteínas que forman las uniones en hendidura entre cardiomiocitos, permitiendo el flujo iónico directo y la propagación coordinada del impulso eléctrico.</span>
+</div>
+<div class="glossary-item">
+<span class="glossary-term">Supresión por sobremarcha</span>
+<span class="glossary-def">Mecanismo por el cual el marcapasos con mayor frecuencia intrínseca (nodo SA) inhibe la actividad de marcapasos subsidiarios más lentos.</span>
+</div>
+<div class="glossary-item">
+<span class="glossary-term">Triángulo de Koch</span>
+<span class="glossary-def">Área anatómica en el septo interauricular donde se localiza el nodo AV, delimitada por el tendón de Todaro, el orificio del seno coronario y la inserción de la válvula tricúspide.</span>
+</div>
+</div>
+</section>
+
+<!-- MODULE 4 -->
+<section id="mod4" class="module-section">
+<div class="module-header">
+<h1>Módulo 4: Metodología y Adquisición del ECG</h1>
+<p>Técnica estandarizada, posicionamiento de electrodos y procesamiento de señal</p>
+</div>
+
+<div class="content-card">
+<h2>4.1 Preparación del Paciente</h2>
+<ul>
+<li>Paciente en <strong>decúbito supino</strong> en camilla, totalmente relajado</li>
+<li>Descubrir tórax, tobillos y muñecas</li>
+<li>Brazos pegados al cuerpo, sin tocar la cintura; pies sin contacto con estructuras metálicas</li>
+<li>Retirar elementos metálicos (relojes, cadenas)</li>
+<li>Habitación a temperatura agradable para prevenir <strong>temblor muscular</strong></li>
+<li>Limpiar la piel y rasurar vello excesivo si es necesario</li>
+<li>Aplicar <strong>gel conductor</strong> para optimizar el paso de la señal</li>
+<li>Priorizar <strong>electrodos desechables</strong> frente a ventosas de succión</li>
+</ul>
+<div class="info-box warning">
+<strong>&#9888; Nota importante:</strong> En mujeres obesas o con mamas de gran tamaño, los electrodos precordiales deben posicionarse <strong>por debajo del tejido mamario</strong> para reducir el error de atenuación de la onda R.
+</div>
+</div>
+
+<div class="content-card">
+<h2>4.2 Sistema de Electrodos (ECG de 12 Derivaciones)</h2>
+<table class="styled-table">
+<thead><tr><th>Electrodo</th><th>Color (IEC)</th><th>Posición</th><th>Función</th></tr></thead>
+<tbody>
+<tr><td><strong>RA</strong></td><td>&#128308; Rojo</td><td>Muñeca derecha</td><td>Plano frontal</td></tr>
+<tr><td><strong>LA</strong></td><td>&#128988; Amarillo</td><td>Muñeca izquierda</td><td>DI, DII, DIII, aVR, aVL</td></tr>
+<tr><td><strong>LL</strong></td><td>&#128994; Verde</td><td>Tobillo izquierdo</td><td>DII, DIII, aVF</td></tr>
+<tr><td><strong>RL</strong></td><td>&#11044; Negro</td><td>Tobillo derecho</td><td>Tierra (neutro)</td></tr>
+<tr><td><strong>V1</strong></td><td>&#128308; Rojo</td><td>4&ordm; EIC, línea paraesternal derecha</td><td>VD y tabique</td></tr>
+<tr><td><strong>V2</strong></td><td>&#128988; Amarillo</td><td>4&ordm; EIC, línea paraesternal izquierda</td><td>Septo interventricular</td></tr>
+<tr><td><strong>V3</strong></td><td>&#128994; Verde</td><td>Punto medio entre V2 y V4</td><td>Cara anterior/Septal</td></tr>
+<tr><td><strong>V4</strong></td><td>&#128996; Marrón</td><td>5&ordm; EIC, línea medioclavicular izquierda</td><td>Cara anterior/Ápex</td></tr>
+<tr><td><strong>V5</strong></td><td>&#11044; Negro</td><td>5&ordm; EIC, línea axilar anterior izquierda</td><td>Lateral baja</td></tr>
+<tr><td><strong>V6</strong></td><td>&#128998; Violeta</td><td>5&ordm; EIC, línea axilar media izquierda</td><td>Lateral baja</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="illustration-container">
+<h4>Posicionamiento de los Electrodos Precordiales</h4>
+<img src="posicionamiento-electrodos-precordiales.webp" alt="Posicionamiento anatómico de los 6 electrodos precordiales en el tórax">
+<p class="illustration-caption">Figura 4.1: Posicionamiento anatómico de los 6 electrodos precordiales en el tórax</p>
+</div>
+
+<div class="content-card">
+<h2>4.3 Derivaciones Especiales</h2>
+<table class="styled-table">
+<thead><tr><th>Derivaciones</th><th>Posición</th><th>Indicación</th></tr></thead>
+<tbody>
+<tr><td><strong>Derechas (V1R a V6R)</strong></td><td>Hemitórax derecho, posiciones simétricas</td><td>Infarto de ventrículo derecho o dextrocardia</td></tr>
+<tr><td><strong>Posteriores (V7, V8, V9)</strong></td><td>Plano horizontal 5&ordm; EIC: V7 axilar posterior, V8 escapular, V9 paravertebral</td><td>Infarto extenso de VI o compromiso cara posterior</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="content-card">
+<h2>4.4 Papel del ECG y Calibración</h2>
+<p>El papel de registro es <strong>termosensible cuadriculado</strong> en milímetros:</p>
+<ul>
+<li><strong>Eje horizontal (tiempo):</strong> Velocidad estándar <strong>25 mm/s</strong>. 1 mm = 0,04 s. 5 mm (cuadrado grande) = 0,20 s</li>
+<li><strong>Eje vertical (voltaje):</strong> Calibración estándar <strong>10 mm/mV</strong>. 1 mm = 0,1 mV. 10 mm = 1 mV</li>
+</ul>
+<h3>Componentes Críticos del Electrocardiógrafo</h3>
+<ul>
+<li><strong>Circuito de protección:</strong> Protege al paciente y al equipo de descargas de desfibriladores</li>
+<li><strong>Preamplificador:</strong> Eleva la señal de 1 mV a voltios (ganancia 1000×)</li>
+<li><strong>Circuito de pierna derecha:</strong> Crea una tierra virtual para reducir interferencias de 60 Hz</li>
+<li><strong>Microcontrolador:</strong> Gestiona el análisis RR y el reconocimiento de patrones</li>
+</ul>
+</div>
+
+<div class="glossary-card">
+<h3>&#128214; Glosario del Módulo 4</h3>
+<div class="glossary-item">
+<span class="glossary-term">Derivación</span>
+<span class="glossary-def">Cada una de las vistas o registros eléctricos del corazón obtenidos mediante combinaciones específicas de electrodos. El ECG estándar tiene 12 derivaciones.</span>
+</div>
+<div class="glossary-item">
+<span class="glossary-term">Línea isoeléctrica</span>
+<span class="glossary-def">Línea de base del ECG que se traza cuando no existe actividad eléctrica cardíaca detectable. Sirve como referencia para medir desviaciones del segmento ST.</span>
+</div>
+<div class="glossary-item">
+<span class="glossary-term">Circuito de pierna derecha (DRL)</span>
+<span class="glossary-def">Circuito electrónico que crea una «tierra virtual» en el paciente, reduciendo significativamente el ruido electromagnético.</span>
+</div>
+</div>
+</section>
+
+<!-- MODULE 5 -->
+<section id="mod5" class="module-section">
+<div class="module-header">
+<h1>Módulo 5: Análisis Sistemático del Trazado</h1>
+<p>Algoritmo paso a paso para la interpretación segura del ECG</p>
+</div>
+
+<div class="content-card">
+<h2>5.1 Algoritmo de Interpretación</h2>
+
+<h3>Paso 1: Confirmación de Seguridad y Calidad</h3>
+<ul>
+<li>Comprobar la <strong>ausencia de criterios de parada cardiorrespiratoria</strong> de forma inmediata</li>
+<li>Verificar identidad del paciente</li>
+<li>Comprobar <strong>calibración de velocidad y voltaje</strong> del equipo</li>
+<li>Ausencia de <strong>interferencia eléctrica o muscular</strong> significativa</li>
+</ul>
+
+<h3>Paso 2: Determinación del Ritmo</h3>
+<ul>
+<li>Evaluar regularidad de los ciclos mediante intervalos R-R y P-P</li>
+<li><strong>Ritmo sinusal:</strong> FC 60-100 lpm, onda P positiva en II, III y aVF; negativa en aVR</li>
+<li>Cada onda P debe ser seguida por un QRS y viceversa, con <strong>intervalo PR constante</strong></li>
+<li>La onda P se analiza mejor en <strong>V1 y II</strong></li>
+</ul>
+
+<h3>Paso 3: Cálculo de la Frecuencia Cardíaca</h3>
+<ul>
+<li><strong>Ritmos regulares:</strong> Dividir 1500 entre el nº de cuadros pequeños entre dos ondas R consecutivas</li>
+<li><strong>Método alternativo:</strong> Dividir 300 entre el nº de cuadros grandes (300, 150, 100, 75, 60)</li>
+<li><strong>Ritmos irregulares:</strong> Contar QRS en un segmento de 6 segundos (30 cuadros grandes) y multiplicar por 10</li>
+</ul>
+</div>
+
+<div class="illustration-container">
+<h4>Ondas, Segmentos e Intervalos del ECG Normal</h4>
+<img src="componentes-ecg-normal.webp" alt="Componentes del ECG normal con sus parámetros de referencia">
+<p class="illustration-caption">Figura 5.1: Componentes del ECG normal con sus parámetros de referencia</p>
+</div>
+
+<div class="content-card">
+<h2>5.2 Parámetros de Normalidad</h2>
+<table class="styled-table">
+<thead><tr><th>Componente</th><th>Representación</th><th>Normalidad</th><th>Desviación Patológica</th></tr></thead>
+<tbody>
+<tr><td><strong>Onda P</strong></td><td>Despolarización auricular</td><td>Duración ≤ 0,12 s; Amplitud &lt; 0,25 mV</td><td>P alta → Crecimiento AD; P ancha → Crecimiento AI</td></tr>
+<tr><td><strong>Intervalo PR</strong></td><td>Conducción AV global</td><td>0,12 – 0,20 s</td><td>PR corto → Preexcitación; PR largo → Bloqueo AV 1&ordm;</td></tr>
+<tr><td><strong>Complejo QRS</strong></td><td>Despolarización ventricular</td><td>0,06 – 0,10 s (&lt; 0,12 s)</td><td>QRS ≥ 0,12 s → Bloqueo de rama u origen ventricular</td></tr>
+<tr><td><strong>Segmento ST</strong></td><td>Meseta (Fase 2)</td><td>Isoeléctrico</td><td>Supra/desnivel → Lesión miocárdica aguda</td></tr>
+<tr><td><strong>Onda T</strong></td><td>Repolarización ventricular</td><td>Asimétrica, proporcional al QRS</td><td>Invertida → Isquemia; Picuda → Hiperpotasemia</td></tr>
+<tr><td><strong>Intervalo QT</strong></td><td>Sístole eléctrica ventricular</td><td>QTc &lt; 440 ms (V), &lt; 460 ms (M)</td><td>QT largo → Riesgo de Torsades de Pointes</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="content-card">
+<h2>5.3 Cálculo del Eje Eléctrico (Sistema Hexaxial)</h2>
+<p>Se examina la polaridad neta del QRS en las derivaciones <strong>I y aVF</strong>:</p>
+<ul>
+<li><strong>QRS positivo en I y aVF:</strong> Eje normal (-30&deg; a +90&deg;)</li>
+<li><strong>Positivo en I, negativo en aVF:</strong> Desviación izquierda (-30&deg; a -90&deg;) → HVI o hemibloqueo anterior</li>
+<li><strong>Negativo en I:</strong> Desviación derecha (+90&deg; a +180&deg;) → Sobrecarga cavidades derechas o TEP</li>
+</ul>
+</div>
+
+<div class="glossary-card">
+<h3>&#128214; Glosario del Módulo 5</h3>
+<div class="glossary-item">
+<span class="glossary-term">P-pulmonale</span>
+<span class="glossary-def">Onda P alta, picuda y triangular en la derivación II (&gt; 0,25 mV), sugestiva de crecimiento de la aurícula derecha.</span>
+</div>
+<div class="glossary-item">
+<span class="glossary-term">P-mitrale</span>
+<span class="glossary-def">Onda P difásica, ancha (&gt; 0,12 s) con componente final negativo profundo en V1, indicativa de crecimiento de la aurícula izquierda.</span>
+</div>
+<div class="glossary-item">
+<span class="glossary-term">QT corregido (QTc)</span>
+<span class="glossary-def">Intervalo QT ajustado matemáticamente según la frecuencia cardíaca. Valores superiores a 440 ms (varones) o 460 ms (mujeres) aumentan el riesgo de arritmias ventriculares graves.</span>
+</div>
+</div>
+</section>
+
+<!-- MODULE 6 -->
+<section id="mod6" class="module-section">
+<div class="module-header">
+<h1>Módulo 6: Arritmias Supraventriculares</h1>
+<p>Alteraciones del ritmo originadas por encima del haz de His</p>
+</div>
+
+<div class="content-card">
+<h2>6.1 Características Generales</h2>
+<p>Las arritmias supraventriculares se originan por encima de la bifurcación del Haz de His y se propagan de forma anterógrada por las vías normales de conducción, generando complejos <strong>QRS estrechos (&lt; 0,12 s)</strong>.</p>
+<div class="info-box clinical">
+<strong>&#127973; Manifestaciones clínicas:</strong> Palpitaciones, dolor torácico anginoso, disnea, hipotensión, frialdad cutánea, oliguria, mareos, síncopes e incluso shock cardiogénico. La pérdida de la contracción auricular efectiva merma el gasto cardíaco en un 20-30%.
+</div>
+</div>
+
+<div class="content-card">
+<h2>6.2 Principales Arritmias Supraventriculares</h2>
+
+<h3>Bradicardia Sinusal</h3>
+<ul><li>FC &lt; 60 lpm, ritmo regular, onda P sinusal antes de cada QRS</li><li>Fisiológica en atletas; patológica en infarto inferior</li></ul>
+
+<h3>Taquicardia Sinusal</h3>
+<ul><li>FC &gt; 100 lpm, ritmo regular, onda P de morfología normal</li><li>Respuesta fisiológica al estrés: fiebre, anemia, hipovolemia, dolor</li></ul>
+
+<h3>Fibrilación Auricular (FA)</h3>
+<ul>
+<li>Arritmia sostenida más frecuente en la práctica clínica</li>
+<li><strong>Triada diagnóstica:</strong> 1) Ausencia de ondas P; 2) Ondas f caóticas; 3) Intervalos R-R totalmente irregulares</li>
+<li>Frecuencia auricular: 350-600 lpm</li>
+<li>Requiere control de frecuencia y <strong>anticoagulación</strong></li>
+</ul>
+
+<h3>Flutter Auricular</h3>
+<ul>
+<li>Circuito de <strong>macroreentrada</strong> en la aurícula derecha</li>
+<li>Ondas F en <strong>«dientes de sierra»</strong> (visibles en II, III, aVF)</li>
+<li>Frecuencia auricular: 250-350 lpm; respuesta ventricular regular (bloqueo 2:1, 3:1)</li>
+</ul>
+
+<h3>Taquicardia Paroxística Supraventricular (TPSV)</h3>
+<ul>
+<li>Taquicardia regular, súbita, FC 150-250 lpm</li>
+<li>Mecanismo: reentrada intranodal (TRNAV) o por vía accesoria oculta</li>
+</ul>
+</div>
+
+<div class="illustration-container">
+<h4>Comparación Electrocardiográfica del Flutter y la Fibrilación Auricular</h4>
+<img src="comparacion-electrocardiografica-flutter-fibrilacion-auricular.webp" alt="Comparación electrocardiográfica del Flutter y la Fibrilación Auricular">
+<p class="illustration-caption">Figura 6.1: Comparación electrocardiográfica del Flutter y la Fibrilación Auricular</p>
+</div>
+
+<div class="glossary-card">
+<h3>&#128214; Glosario del Módulo 6</h3>
+<div class="glossary-item">
+<span class="glossary-term">Macroreentrada</span>
+<span class="glossary-def">Mecanismo arrítmico donde el impulso eléctrico circula de forma continua por un circuito anatómico de gran tamaño (ej. istmo cavotricuspídeo en el flutter auricular).</span>
+</div>
+<div class="glossary-item">
+<span class="glossary-term">Ondas F</span>
+<span class="glossary-def">Ondas de aleteo auricular con patrón morfológico clásico en «dientes de sierra», visibles de forma óptima en las derivaciones II, III y aVF. Frecuencia: 250-350 lpm.</span>
+</div>
+<div class="glossary-item">
+<span class="glossary-term">Ondas f</span>
+<span class="glossary-def">Ondas de fibrilación auricular: oscilaciones rápidas, irregulares y caóticas que distorsionan la línea de base. Frecuencia: 350-600 lpm.</span>
+</div>
+<div class="glossary-item">
+<span class="glossary-term">TPSV</span>
+<span class="glossary-def">Taquicardia Paroxística Supraventricular: taquicardia regular y súbita con FC 150-250 lpm, generalmente por reentrada intranodal o mediada por vía accesoria.</span>
+</div>
+</div>
+</section>
+
+<!-- MODULE 7 -->
+<section id="mod7" class="module-section">
+<div class="module-header">
+<h1>Módulo 7: Arritmias Ventriculares</h1>
+<p>Taquicardias ventriculares, Torsades de Pointes y Fibrilación Ventricular</p>
+</div>
+
+<div class="content-card">
+<h2>7.1 Características Generales</h2>
+<p>Las arritmias ventriculares se originan por debajo de la bifurcación del Haz de His. Generan complejos <strong>QRS anchos (≥ 0,12 s)</strong> con ondas T y segmentos ST de polaridad opuesta a la deflexión principal del QRS.</p>
+<h3>Mecanismos de Generación</h3>
+<ol>
+<li><strong>Reentrada:</strong> Mecanismo más común, especialmente en zonas de tejido viable rodeando cicatrices de infarto</li>
+<li><strong>Automatismo anormal:</strong> Elevación de la excitabilidad tisular durante síndromes coronarios agudos</li>
+<li><strong>Actividad desencadenada:</strong> Iniciación por postpotenciales precoces (asociados a QT largo) o tardíos (toxicidad digitálica)</li>
+</ol>
+</div>
+
+<div class="content-card">
+<h2>7.2 Clasificación de Taquicardias Ventriculares</h2>
+
+<h3>Según duración:</h3>
+<ul>
+<li><strong>No sostenida:</strong> Dura menos de 30 segundos y termina espontáneamente (≥ 3 latidos)</li>
+<li><strong>Sostenida:</strong> Dura más de 30 segundos o causa compromiso hemodinámico</li>
+</ul>
+
+<h3>Según morfología:</h3>
+<ul>
+<li><strong>Monomórfica:</strong> Complejos QRS con morfología idéntica; FC 140-200 lpm. Ritmo regular</li>
+<li><strong>Polimórfica:</strong> Complejos QRS con morfologías variables; asociada frecuentemente a isquemia aguda</li>
+</ul>
+
+<h3>Torsades de Pointes</h3>
+<ul>
+<li>Forma específica de TV polimórfica asociada a <strong>prolongación del QT</strong></li>
+<li>FC entre <strong>200-250 lpm</strong></li>
+<li>Los QRS parecen <strong>rotar helicoidalmente</strong> sobre la línea isoeléctrica</li>
+<li>Factores de riesgo: hipopotasemia, hipomagnesemia, fármacos</li>
+</ul>
+
+<h3>Fibrilación Ventricular (FV)</h3>
+<ul>
+<li><strong>Ritmo de parada cardiorrespiratoria letal</strong></li>
+<li>Ondas caóticas, de voltaje variable y asincrónicas</li>
+<li>Gasto cardíaco nulo</li>
+<li>Tratamiento: <strong>desfibrilación eléctrica inmediata</strong> + RCP</li>
+</ul>
+
+<div class="info-box danger">
+<strong>&#128680; TV sin pulso:</strong> Constituye un ritmo de parada cardíaca que requiere RCP y desfibrilación inmediata (200 J bifásico), seguido de adrenalina IV y amiodarona IV tras el tercer choque inefectivo.
+</div>
+</div>
+
+<div class="illustration-container">
+<h4>Progresión de Gravedad desde TV Monomórfica hasta Fibrilación Ventricular</h4>
+<img src="progresion-gravedad-tv-fibrilacion.webp" alt="Progresión de gravedad desde TV monomórfica hasta fibrilación ventricular">
+<p class="illustration-caption">Figura 7.1: Progresión de gravedad desde TV monomórfica hasta fibrilación ventricular</p>
+</div>
+
+<div class="glossary-card">
+<h3>&#128214; Glosario del Módulo 7</h3>
+<div class="glossary-item">
+<span class="glossary-term">Torsades de Pointes</span>
+<span class="glossary-def">Taquicardia ventricular polimórfica asociada a QT prolongado, donde los complejos QRS parecen «retorcerse» helicoidalmente alrededor de la línea isoeléctrica.</span>
+</div>
+<div class="glossary-item">
+<span class="glossary-term">Pausa compensadora completa</span>
+<span class="glossary-def">En las PVCs, la distancia entre el latido pre-extrasístole y el post-extrasístole equivale exactamente a dos intervalos R-R normales.</span>
+</div>
+<div class="glossary-item">
+<span class="glossary-term">Disociación AV</span>
+<span class="glossary-def">Fenómeno en el cual las aurículas y los ventrículos laten de forma independiente. Criterio patognomónico de taquicardia ventricular.</span>
+</div>
+<div class="glossary-item">
+<span class="glossary-term">RIVA</span>
+<span class="glossary-def">Ritmo Idioventricular Acelerado: ritmo ventricular regular a 50-110 lpm, benigno, frecuente como signo de reperfusión tras un IAM.</span>
+</div>
+</div>
+</section>
+
+<!-- MODULE 8 -->
+<section id="mod8" class="module-section">
+<div class="module-header">
+<h1>Módulo 8: Trastornos de la Conducción</h1>
+<p>Bloqueos AV, bloqueos de rama y síndrome de Wolff-Parkinson-White</p>
+</div>
+
+<div class="content-card">
+<h2>8.1 Bloqueos Auriculoventriculares (AV)</h2>
+
+<h3>Bloqueo AV de Primer Grado</h3>
+<ul><li><strong>PR prolongado de forma uniforme</strong> (&gt; 0,20 s). Toda onda P es conducida. Ritmo regular.</li></ul>
+
+<h3>Bloqueo AV de Segundo Grado – Mobitz I (Wenckebach)</h3>
+<ul><li><strong>Prolongación progresiva del PR</strong> latido a latido hasta que una onda P se bloquea súbitamente. Generalmente benigno.</li></ul>
+
+<h3>Bloqueo AV de Segundo Grado – Mobitz II</h3>
+<ul><li><strong>Intervalos PR constantes</strong> en los latidos conducidos. Bloqueo súbito e impredecible de ondas P. Alto riesgo de bloqueo completo.</li></ul>
+
+<h3>Bloqueo AV de Tercer Grado (Completo)</h3>
+<ul>
+<li><strong>Disociación AV completa:</strong> ninguna onda P conduce a los ventrículos</li>
+<li>Ondas P regulares a frecuencia sinusal; QRS regulares a frecuencia de escape</li>
+<li>Intervalos PR caóticos y variables</li>
+</ul>
+</div>
+
+<div class="illustration-container">
+<h4>Clasificación Electrocardiográfica de los Bloqueos AV y de Rama</h4>
+<img src="clasificacion-electrocardiografica-bloqueos-AV-rama.webp" alt="Clasificación electrocardiográfica de los bloqueos AV y de rama">
+<p class="illustration-caption">Figura 8.1: Clasificación electrocardiográfica de los bloqueos AV y de rama</p>
+</div>
+
+<div class="content-card">
+<h2>8.2 Síndrome de Wolff-Parkinson-White (WPW)</h2>
+<p>Se produce por una <strong>vía accesoria congénita (Haz de Kent)</strong> que conecta directamente las aurículas con los ventrículos.</p>
+<h3>Triada Diagnóstica</h3>
+<ol>
+<li><strong>Intervalo PR corto</strong> (&lt; 0,12 s)</li>
+<li><strong>Onda delta (&delta;):</strong> Empastamiento inicial en la rama ascendente del QRS</li>
+<li><strong>QRS ancho</strong> (&gt; 0,11-0,12 s) por fusión de conducción nodal y accesoria</li>
+</ol>
+</div>
+
+<div class="glossary-card">
+<h3>&#128214; Glosario del Módulo 8</h3>
+<div class="glossary-item">
+<span class="glossary-term">Haz de Kent</span>
+<span class="glossary-def">Vía accesoria congénita que conecta directamente las aurículas con los ventrículos, eludiendo el retraso fisiológico del nodo AV.</span>
+</div>
+<div class="glossary-item">
+<span class="glossary-term">Onda delta (&delta;)</span>
+<span class="glossary-def">Empastamiento o pendiente lenta inicial en la rama ascendente del QRS, que representa la despolarización ventricular prematura a través de una vía accesoria.</span>
+</div>
+<div class="glossary-item">
+<span class="glossary-term">Disociación AV</span>
+<span class="glossary-def">Situación en la que aurículas y ventrículos laten de forma independiente, cada uno bajo su propio marcapasos.</span>
+</div>
+</div>
+</section>
+
+<!-- MODULE 9 -->
+<section id="mod9" class="module-section">
+<div class="module-header">
+<h1>Módulo 9: Correlación Clínica y Electrolitos</h1>
+<p>Isquemia miocárdica, pericarditis, TEP y desequilibrios electrolíticos</p>
+</div>
+
+<div class="content-card">
+<h2>9.1 Isquemia, Lesión y Necrosis Miocárdica</h2>
+<table class="styled-table">
+<thead><tr><th>Entidad</th><th>Elemento ECG</th><th>Hallazgos Clave</th></tr></thead>
+<tbody>
+<tr><td><strong>Isquemia</strong></td><td>Onda T</td><td>Subendocárdica: Ondas T altas, picudas. Subepicárdica: Ondas T invertidas simétricas</td></tr>
+<tr><td><strong>Lesión Aguda</strong></td><td>Segmento ST</td><td>SCASEST: Descenso ST ≥ 0,5 mm. SCACEST: Elevación convexa ST ≥ 1 mm</td></tr>
+<tr><td><strong>Necrosis</strong></td><td>Onda Q</td><td>Ondas Q patológicas: duración ≥ 0,04 s o profundidad &gt; 1/3 de la onda R subsiguiente</td></tr>
+</tbody>
+</table>
+<div class="info-box danger">
+<strong>&#128680; SCACEST (STEMI):</strong> Indica oclusión total de una arteria coronaria epicárdica. Constituye una emergencia médica que exige activar de inmediato el código infarto.
+</div>
+</div>
+
+<div class="content-card">
+<h2>9.2 Otras Patologías Sistémicas</h2>
+<table class="styled-table">
+<thead><tr><th>Patología</th><th>Hallazgos ECG</th></tr></thead>
+<tbody>
+<tr><td><strong>Pericarditis Aguda</strong></td><td>Elevación difusa y cóncava del ST («en silla de montar») en casi todas las derivaciones. Descenso del segmento PR</td></tr>
+<tr><td><strong>Taponamiento Cardíaco</strong></td><td>Microvoltaje generalizado (QRS &lt; 5 mm en extremidades). <strong>Alternancia eléctrica</strong></td></tr>
+<tr><td><strong>Tromboembolismo Pulmonar</strong></td><td>Taquicardia sinusal, desviación eje derecha, BRD nuevo. Patrón <strong>S1Q3T3</strong></td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="illustration-container">
+<h4>Evolución Electrocardiográfica del Síndrome Coronario Agudo</h4>
+<img src="evolucion-electro-sindrome-coronario-agudo.webp" alt="Evolución electrocardiográfica del síndrome coronario agudo">
+<p class="illustration-caption">Figura 9.1: Evolución electrocardiográfica del síndrome coronario agudo</p>
+</div>
+
+<div class="content-card">
+<h2>9.3 Desequilibrios Electrolíticos</h2>
+<h3>Hiperpotasemia Severa (K&sup4; &gt; 6,5 mmol/L)</h3>
+<ul>
+<li><strong>Ondas T muy altas, estrechas, simétricas y picudas</strong> («en tienda de campaña»)</li>
+<li>En fases avanzadas: aplanamiento de la onda P, prolongación del PR, ensanchamiento del QRS</li>
+<li><strong>Tratamiento inmediato:</strong> gluconato de calcio IV para estabilizar la membrana celular</li>
+</ul>
+<h3>Hipopotasemia (K&sup4; &lt; 3,5 mmol/L)</h3>
+<ul>
+<li>Depresión del segmento ST, aplanamiento o inversión de la onda T</li>
+<li>Aparición de <strong>onda U prominente</strong> que puede fusionarse con la T simulando un QT largo</li>
+</ul>
+
+<div class="info-box warning">
+<strong>&#9888; Farmacología antiarrítmica (Vaughan Williams):</strong><br>
+• Clase I: Bloqueadores de Na&sup4; (Lidocaína, Propafenona)<br>
+• Clase II: Betabloqueantes (Metoprolol, Atenolol)<br>
+• Clase III: Bloqueadores de K&sup4; (Amiodarona) → prolongan QT<br>
+• Clase IV: Bloqueadores de Ca&sup2; (Verapamilo, Diltiazem)
+</div>
+</div>
+
+<div class="glossary-card">
+<h3>&#128214; Glosario del Módulo 9</h3>
+<div class="glossary-item">
+<span class="glossary-term">SCACEST (STEMI)</span>
+<span class="glossary-def">Síndrome Coronario Agudo con Elevación del ST. Indica oclusión completa de una arteria coronaria. Requiere reperfusión urgente.</span>
+</div>
+<div class="glossary-item">
+<span class="glossary-term">S1Q3T3</span>
+<span class="glossary-def">Patrón electrocardiográfico sugestivo de TEP: onda S profunda en DI, onda Q en DIII y onda T invertida en DIII.</span>
+</div>
+<div class="glossary-item">
+<span class="glossary-term">Alternancia eléctrica</span>
+<span class="glossary-def">Variación latido a latido en el voltaje y eje del QRS, causada por el «bamboleo» del corazón dentro de un derrame pericárdico masivo.</span>
+</div>
+<div class="glossary-item">
+<span class="glossary-term">Onda U</span>
+<span class="glossary-def">Onda positiva que aparece después de la onda T. Su aparición prominente es característica de la hipopotasemia.</span>
+</div>
+</div>
+</section>
+
+<!-- MODULE 10: QUIZ -->
+<section id="mod10" class="module-section">
+<div class="module-header">
+<h1>Test de Autoevaluación</h1>
+<p>10 preguntas seleccionadas aleatoriamente de un banco de 15</p>
+</div>
+
+<div id="quiz-container">
+<div class="quiz-header">
+<h2>&#128221; Cuestionario de Evaluación</h2>
+<p>Selecciona la respuesta correcta para cada pregunta. Cada vez que inicies el test, las preguntas serán diferentes.</p>
+</div>
+
+<div id="quiz-start-area">
+<button id="quiz-start-btn" type="button" onclick="startQuiz()">Iniciar Cuestionario</button>
+</div>
+
+<div id="quiz-area" style="display:none;">
+<div class="quiz-progress" id="quiz-progress"></div>
+<div id="quiz-questions"></div>
+<div id="quiz-score"></div>
+<button id="quiz-restart-btn" type="button" onclick="startQuiz()" style="display:none;">Reiniciar Cuestionario</button>
+</div>
+</div>
+</section>
+
+</main>
+
+<script>
+var visitedModules = [];
+var currentQuestions = [];
+var userAnswers = [];
+var answeredCount = 0;
+
+function toggleSidebar() {
+var sb = document.getElementById('sidebar');
+var mc = document.getElementById('main-content');
+sb.classList.toggle('collapsed');
+mc.classList.toggle('expanded');
+}
+
+function showModule(id) {
+var sections = document.querySelectorAll('.module-section');
+for (var i = 0; i < sections.length; i++) {
+sections[i].classList.remove('active');
+}
+document.getElementById(id).classList.add('active');
+
+var navItems = document.querySelectorAll('.nav-item');
+for (var j = 0; j < navItems.length; j++) {
+navItems[j].classList.remove('active');
+if (navItems[j].getAttribute('data-module') === id) {
+navItems[j].classList.add('active');
+}
+}
+
+if (visitedModules.indexOf(id) === -1) {
+visitedModules.push(id);
+}
+updateProgress();
+
+window.scrollTo(0, 0);
+}
+
+function updateProgress() {
+var total = 10;
+var pct = (visitedModules.length / total) * 100;
+document.getElementById('progress-bar').style.width = pct + '%';
+}
+
+updateProgress();
+
+var questionBank = [
+{ q: "¿Quién realizó el primer registro de la actividad eléctrica del corazón humano en 1887?", o: ["Willem Einthoven", "Augustus Waller", "Emanuel Goldberger", "Thomas Lewis"], c: 1 },
+{ q: "¿Cuál es el potencial de membrana en reposo aproximado de un miocito ventricular?", o: ["-70 mV", "-55 mV", "-90 mV", "-120 mV"], c: 2 },
+{ q: "¿Qué fase del potencial de acción corresponde al segmento ST en el ECG?", o: ["Fase 0", "Fase 1", "Fase 2 (Meseta)", "Fase 3"], c: 2 },
+{ q: "¿Cuál es la velocidad de conducción más rápida en el sistema de conducción cardíaco?", o: ["Nodo SA (1 m/s)", "Nodo AV (0,05 m/s)", "Haz de His (1-2 m/s)", "Fibras de Purkinje (4 m/s)"], c: 3 },
+{ q: "¿Qué electrodo se coloca en el 4° espacio intercostal, línea paraesternal derecha?", o: ["V2", "V1", "V4", "V3"], c: 1 },
+{ q: "¿Cuál es la duración normal del intervalo PR?", o: ["0,06 - 0,10 s", "0,12 - 0,20 s", "0,20 - 0,28 s", "0,04 - 0,08 s"], c: 1 },
+{ q: "¿Qué característica electrocardiográfica es patognomónica de la Fibrilación Auricular?", o: ["Ondas F en dientes de sierra", "Intervalos R-R totalmente irregulares sin ondas P", "Complejos QRS anchos", "Onda delta inicial"], c: 1 },
+{ q: "¿Qué antiarrítmico de Vaughan Williams prolonga la repolarización bloqueando canales de K⁺?", o: ["Clase I (Lidocaína)", "Clase II (Metoprolol)", "Clase III (Amiodarona)", "Clase IV (Verapamilo)"], c: 2 },
+{ q: "En el bloqueo AV de segundo grado Mobitz I (Wenckebach), ¿qué sucede con el intervalo PR?", o: ["Es constantemente prolongado", "Se prolonga progresivamente hasta que una P se bloquea", "Es normal pero alguna P se bloquea súbitamente", "Es completamente variable"], c: 1 },
+{ q: "¿Cuál es el tratamiento inmediato de la hiperpotasemia severa con cambios en el ECG?", o: ["Administración de insulina", "Gluconato de calcio IV para estabilizar la membrana", "Hemodiálisis inmediata", "Administración de bicarbonato"], c: 1 },
+{ q: "¿Qué patrón ECG es sugestivo de Tromboembolismo Pulmonar?", o: ["Elevación difusa del ST", "Patrón S1Q3T3", "Ondas T picudas simétricas", "Onda delta"], c: 1 },
+{ q: "¿Qué estructura anatómica se localiza en el triángulo de Koch?", o: ["Nodo sinoauricular", "Haz de His", "Nodo auriculoventricular", "Fibras de Purkinje"], c: 2 },
+{ q: "¿Qué hallazgo en el ECG sugiere un bloqueo de rama derecha?", o: ["Onda R mellada en V5-V6 sin onda Q", "Morfología rSR' (orejas de conejo) en V1-V2", "Intervalo PR < 0,12 s", "Onda U prominente"], c: 1 },
+{ q: "¿Qué caracteriza a la Torsades de Pointes?", o: ["QRS estrechos regulares a 200 lpm", "Rotación helicoidal del eje del QRS asociada a QT largo", "Ondas caóticas sin QRS identificables", "Disociación AV completa"], c: 1 },
+{ q: "¿Cuál es el significado clínico de la corriente 'funny' (If) en las células marcapasos?", o: ["Produce la repolarización rápida del miocito", "Media la despolarización diastólica espontánea a través de canales HCN", "Bloquea la entrada de calcio en la fase 2", "Estabiliza el potencial de reposo a -90 mV"], c: 1 }
+];
+
+function shuffleArray(arr) {
+var a = arr.slice();
+for (var i = a.length - 1; i > 0; i--) {
+var j = Math.floor(Math.random() * (i + 1));
+var tmp = a[i];
+a[i] = a[j];
+a[j] = tmp;
+}
+return a;
+}
+
+function startQuiz() {
+var shuffled = shuffleArray(questionBank);
+currentQuestions = shuffled.slice(0, 10);
+userAnswers = [];
+answeredCount = 0;
+
+document.getElementById('quiz-start-area').style.display = 'none';
+document.getElementById('quiz-area').style.display = 'block';
+document.getElementById('quiz-score').style.display = 'none';
+document.getElementById('quiz-restart-btn').style.display = 'none';
+
+renderQuiz();
+}
+
+function renderQuiz() {
+var progressDiv = document.getElementById('quiz-progress');
+var questionsDiv = document.getElementById('quiz-questions');
+
+progressDiv.innerHTML = '';
+for (var d = 0; d < 10; d++) {
+var dot = document.createElement('div');
+dot.className = 'quiz-dot';
+dot.id = 'dot-' + d;
+progressDiv.appendChild(dot);
+}
+
+questionsDiv.innerHTML = '';
+for (var qi = 0; qi < currentQuestions.length; qi++) {
+var q = currentQuestions[qi];
+var qDiv = document.createElement('div');
+qDiv.className = 'quiz-question';
+qDiv.id = 'question-' + qi;
+
+var optIndices = [0, 1, 2, 3];
+var shuffledOpts = shuffleArray(optIndices);
+var letters = ['A', 'B', 'C', 'D'];
+
+var optsHTML = '';
+for (var oi = 0; oi < shuffledOpts.length; oi++) {
+var origIdx = shuffledOpts[oi];
+optsHTML += '<div class="quiz-option" data-question="' + qi + '" data-option="' + origIdx + '" onclick="selectAnswer(' + qi + ', ' + origIdx + ')">';
+optsHTML += '<span class="option-letter">' + letters[oi] + '</span>';
+optsHTML += '<span>' + q.o[origIdx] + '</span>';
+optsHTML += '</div>';
+}
+
+qDiv.innerHTML = '<h4>Pregunta ' + (qi + 1) + ' de 10: ' + q.q + '</h4>';
+qDiv.innerHTML += '<div class="quiz-options" id="options-' + qi + '">' + optsHTML + '</div>';
+qDiv.innerHTML += '<div class="quiz-feedback" id="feedback-' + qi + '"></div>';
+
+questionsDiv.appendChild(qDiv);
+}
+}
+
+function selectAnswer(qIdx, selectedIdx) {
+if (userAnswers[qIdx] !== undefined && userAnswers[qIdx] !== null) return;
+
+var q = currentQuestions[qIdx];
+var correctIdx = q.c;
+userAnswers[qIdx] = selectedIdx;
+answeredCount++;
+
+var optionsDiv = document.getElementById('options-' + qIdx);
+var options = optionsDiv.querySelectorAll('.quiz-option');
+
+for (var k = 0; k < options.length; k++) {
+options[k].classList.add('disabled');
+var optVal = parseInt(options[k].getAttribute('data-option'));
+if (optVal === correctIdx) {
+options[k].classList.add('correct');
+}
+if (optVal === selectedIdx && selectedIdx !== correctIdx) {
+options[k].classList.add('incorrect');
+}
+}
+
+var dot = document.getElementById('dot-' + qIdx);
+dot.classList.add('answered');
+if (selectedIdx === correctIdx) {
+dot.classList.add('correct-dot');
+} else {
+dot.classList.add('incorrect-dot');
+}
+
+var fb = document.getElementById('feedback-' + qIdx);
+fb.classList.add('show');
+if (selectedIdx === correctIdx) {
+fb.classList.add('correct');
+fb.innerHTML = '<strong>&#9989; ¡Correcto!</strong> ' + q.o[correctIdx];
+} else {
+fb.classList.add('incorrect');
+fb.innerHTML = '<strong>&#10060; Incorrecto.</strong> La respuesta correcta era: ' + q.o[correctIdx];
+}
+
+if (answeredCount === 10) {
+showResults();
+}
+}
+
+function showResults() {
+var correctCount = 0;
+for (var r = 0; r < 10; r++) {
+if (userAnswers[r] === currentQuestions[r].c) {
+correctCount++;
+}
+}
+
+var scoreDiv = document.getElementById('quiz-score');
+scoreDiv.style.display = 'block';
+
+var msg = '';
+if (correctCount >= 8) {
+msg = '<strong>&#127942; ¡Excelente!</strong> Dominas los contenidos del curso.';
+} else if (correctCount >= 6) {
+msg = '<strong>&#128077; Aprobado.</strong> Repasa los módulos donde fallaste.';
+} else {
+msg = '<strong>&#128218; Necesitas repasar.</strong> Revisa los módulos teóricos y vuelve a intentarlo.';
+}
+
+scoreDiv.innerHTML = '<h3>Resultado Final</h3><div class="score-circle">' + correctCount + '/10</div><p style="font-size:1rem;margin:10px 0;">' + msg + '</p>';
+
+document.getElementById('quiz-restart-btn').style.display = 'block';
+}
+</script>
+
+</body>
+</html>
